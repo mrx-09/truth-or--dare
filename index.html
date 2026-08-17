@@ -1,348 +1,561 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Правда или Действие — Онлайн</title>
-  <!-- PeerJS CDN -->
-  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 15px; }
-    .card { background: #1e293b; padding: 1.5rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; max-width: 480px; width: 100%; border: 1px solid #334155; }
-    h1 { font-size: 1.6rem; margin-bottom: 0.3rem; color: #38bdf8; }
-    p.subtitle { color: #94a3b8; font-size: 0.85rem; margin-bottom: 15px; }
-    
-    /* Блок подключения и имен */
-    .connection-box { background: #0f172a; padding: 12px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #334155; text-align: left; }
-    .status-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; margin-bottom: 8px; }
-    .status-offline { background: #ef4444; color: #fff; }
-    .status-connecting { background: #f59e0b; color: #000; }
-    .status-online { background: #10b981; color: #022c22; }
-    
-    .name-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .input-group label { display: block; font-size: 0.75rem; color: #94a3b8; margin-bottom: 3px; }
-    .input-group input { width: 100%; padding: 6px 10px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 0.85rem; outline: none; }
-    
-    .connect-inputs { display: flex; gap: 6px; margin-top: 6px; }
-    .connect-inputs input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 0.85rem; outline: none; }
-    
-    .id-display { font-size: 0.8rem; color: #38bdf8; word-break: break-all; margin: 4px 0; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Правда или Действие</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep: #1c1224;
+    --bg-deep2: #2a1830;
+    --bg-card: #34203c;
+    --coral: #ff6f81;
+    --coral-dim: #c74f63;
+    --gold: #f4c95d;
+    --text-light: #fbeaf0;
+    --text-muted: #c9aab8;
+    --line: rgba(251,234,240,0.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Manrope',sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,111,129,0.10), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(244,201,93,0.08), transparent 45%),
+      var(--bg-deep);
+    color:var(--text-light);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  h1,h2,h3,.display{font-family:'Fredoka',sans-serif;}
+  .app{width:100%;max-width:980px;}
 
-    /* Поле с бутылочкой и игроками */
-    .game-board { background: #0f172a; border-radius: 16px; padding: 15px; border: 1px solid #334155; margin-bottom: 15px; position: relative; }
-    .player-label { font-weight: bold; font-size: 0.95rem; padding: 6px 14px; border-radius: 8px; display: inline-block; transition: 0.3s; }
-    .player-top { color: #38bdf8; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.3); }
-    .player-bottom { color: #f43f5e; background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.3); }
+  /* ---------- LANDING ---------- */
+  .landing{
+    max-width:440px;margin:0 auto;text-align:center;
+    background:var(--bg-deep2);
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:40px 30px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.4);
+  }
+  .landing .eyebrow{
+    color:var(--gold);letter-spacing:3px;font-size:12px;text-transform:uppercase;font-weight:700;
+  }
+  .landing h1{font-size:38px;margin:10px 0 6px;color:var(--text-light);}
+  .landing p.sub{color:var(--text-muted);margin:0 0 28px;font-size:14px;}
+  .field{margin-bottom:16px;text-align:left;}
+  .field label{display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;font-weight:600;}
+  .field input{
+    width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);
+    background:var(--bg-deep);color:var(--text-light);font-size:15px;font-family:inherit;outline:none;
+  }
+  .field input:focus{border-color:var(--coral);}
+  .row2{display:flex;gap:10px;}
+  .row2 .field{flex:1;}
+  .btn{
+    width:100%;padding:14px;border-radius:12px;border:none;cursor:pointer;
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px;
+    background:var(--coral);color:#2a1017;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,111,129,0.35);}
+  .btn.secondary{background:transparent;border:1px solid var(--line);color:var(--text-light);}
+  .btn.small{width:auto;padding:10px 16px;font-size:14px;}
+  .divider{display:flex;align-items:center;gap:10px;margin:22px 0;color:var(--text-muted);font-size:12px;}
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--line);}
+  .hint{font-size:12px;color:var(--text-muted);margin-top:14px;line-height:1.6;}
 
-    .bottle-area { height: 160px; display: flex; align-items: center; justify-content: center; margin: 10px 0; }
-    .bottle { font-size: 80px; transition: transform 3s cubic-bezier(0.15, 0.85, 0.15, 1); user-select: none; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.3)); display: inline-block; }
-    
-    .btn { background: #38bdf8; color: #0f172a; border: none; padding: 10px 18px; font-size: 0.95rem; font-weight: 700; border-radius: 10px; cursor: pointer; transition: 0.2s; margin: 4px; }
-    .btn:hover { background: #7dd3fc; }
-    .btn:disabled { background: #475569; cursor: not-allowed; opacity: 0.6; }
-    .btn-sm { padding: 7px 12px; font-size: 0.8rem; }
-    
-    .actions { display: none; margin-top: 10px; animation: fadeIn 0.5s ease; }
-    .result-box { margin-top: 10px; padding: 12px; background: #334155; border-radius: 12px; font-size: 0.95rem; line-height: 1.4; min-height: 50px; display: flex; align-items: center; justify-content: center; color: #f1f5f9; font-weight: 500; }
+  /* ---------- GAME ---------- */
+  .game{display:none;}
+  .topbar{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:22px;flex-wrap:wrap;gap:10px;
+  }
+  .topbar .title{font-size:24px;}
+  .roomtag{
+    font-size:12px;color:var(--text-muted);background:var(--bg-deep2);
+    border:1px solid var(--line);padding:6px 12px;border-radius:20px;
+  }
+  .roomtag b{color:var(--gold);}
 
-    /* Чат */
-    .chat-container { margin-top: 15px; background: #0f172a; border-radius: 12px; border: 1px solid #334155; padding: 10px; text-align: left; }
-    .chat-header { font-size: 0.85rem; font-weight: bold; color: #38bdf8; margin-bottom: 8px; border-bottom: 1px solid #334155; padding-bottom: 5px; }
-    .chat-messages { height: 130px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 5px; margin-bottom: 8px; }
-    .chat-msg { background: #1e293b; padding: 6px 10px; border-radius: 8px; font-size: 0.85rem; word-break: break-word; }
-    .chat-msg .sender { font-weight: bold; color: #38bdf8; font-size: 0.75rem; display: block; margin-bottom: 2px; }
-    .chat-msg.system { background: #334155; color: #fcd34d; font-style: italic; text-align: center; font-size: 0.8rem; }
-    .chat-input-box { display: flex; gap: 6px; }
-    .chat-input-box input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 0.85rem; outline: none; }
-    
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-  </style>
+  .board{
+    display:grid;grid-template-columns:1.3fr 1fr;gap:22px;
+  }
+  @media (max-width:760px){ .board{grid-template-columns:1fr;} }
+
+  .panel{
+    background:var(--bg-deep2);border:1px solid var(--line);border-radius:22px;
+    padding:26px;position:relative;overflow:hidden;
+  }
+
+  .players{display:flex;justify-content:center;gap:26px;margin-bottom:10px;}
+  .player-pill{
+    padding:8px 16px;border-radius:20px;background:var(--bg-card);
+    font-size:13px;font-weight:600;border:1px solid var(--line);color:var(--text-muted);
+    transition:all .2s ease;
+  }
+  .player-pill.active{background:var(--coral);color:#2a1017;border-color:var(--coral);}
+
+  .stage{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:20px 0 10px;
+  }
+  .bottle-wrap{
+    width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle at center, rgba(255,111,129,0.10), transparent 65%);
+    display:flex;align-items:center;justify-content:center;position:relative;
+    margin-bottom:18px;
+  }
+  .bottle-ring{
+    position:absolute;inset:0;border-radius:50%;
+    border:1px dashed var(--line);
+  }
+  #bottleSvg{transform:rotate(0deg);transition:transform 3s cubic-bezier(.2,.85,.25,1);}
+  #bottleSvg.spinning{transition:transform 3s cubic-bezier(.2,.85,.25,1);}
+
+  .turn-label{font-size:13px;color:var(--text-muted);margin-bottom:4px;}
+  .turn-name{font-family:'Fredoka',sans-serif;font-size:22px;color:var(--gold);margin-bottom:16px;}
+
+  .spin-btn{
+    background:var(--coral);color:#2a1017;border:none;border-radius:14px;
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px;
+    padding:14px 30px;cursor:pointer;
+  }
+  .spin-btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+  .choice-row{display:flex;gap:14px;margin-top:18px;}
+  .choice-btn{
+    flex:1;padding:14px;border-radius:14px;border:1px solid var(--line);
+    background:var(--bg-card);color:var(--text-light);cursor:pointer;
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px;
+    transition:all .15s ease;
+  }
+  .choice-btn.truth:hover{background:#3b6f7a;border-color:#3b6f7a;}
+  .choice-btn.dare:hover{background:var(--coral-dim);border-color:var(--coral-dim);}
+
+  .card-question{
+    margin-top:18px;width:100%;background:var(--bg-card);border-radius:16px;
+    padding:22px;text-align:center;border:1px solid var(--line);
+    animation:flipin .5s ease;
+  }
+  @keyframes flipin{from{transform:rotateX(90deg);opacity:0;}to{transform:rotateX(0);opacity:1;}}
+  .card-question .tag{
+    font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:10px;
+  }
+  .card-question.truth .tag{color:#7fc7d4;}
+  .card-question.dare .tag{color:var(--coral);}
+  .card-question .qtext{font-size:18px;line-height:1.5;font-family:'Fredoka',sans-serif;}
+
+  .next-btn{margin-top:16px;}
+
+  /* ---------- CHAT ---------- */
+  .chat{display:flex;flex-direction:column;height:100%;min-height:420px;}
+  .chat h3{margin:0 0 14px;font-size:16px;color:var(--text-light);}
+  .messages{
+    flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
+    padding-right:4px;margin-bottom:12px;max-height:360px;
+  }
+  .msg{max-width:80%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.4;}
+  .msg.mine{align-self:flex-end;background:var(--coral);color:#2a1017;border-bottom-right-radius:4px;}
+  .msg.theirs{align-self:flex-start;background:var(--bg-card);border-bottom-left-radius:4px;}
+  .msg .who{font-size:10px;opacity:0.7;display:block;margin-bottom:2px;font-weight:700;}
+  .chat-input{display:flex;gap:8px;}
+  .chat-input input{
+    flex:1;padding:11px 13px;border-radius:12px;border:1px solid var(--line);
+    background:var(--bg-deep);color:var(--text-light);outline:none;font-family:inherit;
+  }
+  .chat-input button{
+    background:var(--gold);border:none;border-radius:12px;padding:0 16px;cursor:pointer;
+    font-family:'Fredoka',sans-serif;font-weight:600;color:#2a1017;
+  }
+  .empty-chat{color:var(--text-muted);font-size:13px;text-align:center;margin-top:20px;}
+
+  .footer-actions{display:flex;justify-content:center;margin-top:20px;}
+  .leave-link{color:var(--text-muted);font-size:12px;text-decoration:underline;cursor:pointer;background:none;border:none;}
+</style>
 </head>
 <body>
+<div class="app">
 
-  <div class="card">
-    <h1>Правда или Действие</h1>
-    <p class="subtitle">Онлайн-игра для двоих игроков</p>
+  <!-- LANDING SCREEN -->
+  <div class="landing" id="landing">
+    <div class="eyebrow">Онлайн-игра для двоих (и больше)</div>
+    <h1>Правда или<br>Действие</h1>
+    <p class="sub">Крутите бутылку, отвечайте на вопросы, выполняйте задания и болтайте в чате — прямо здесь.</p>
 
-    <!-- Панель подключения -->
-    <div class="connection-box">
-      <div><span id="statusBadge" class="status-badge status-offline">Офлайн</span></div>
-      <div id="myIdText" class="id-display">Подключение к серверу...</div>
-      
-      <div class="name-inputs">
-        <div class="input-group">
-          <label>Моё имя:</label>
-          <input type="text" id="myNameInput" value="Абду" onchange="updateMyName()">
-        </div>
-        <div class="input-group">
-          <label>Имя подруги:</label>
-          <input type="text" id="partnerNameInput" value="Подруга" disabled>
-        </div>
-      </div>
-
-      <div class="connect-inputs">
-        <input type="text" id="peerIdInput" placeholder="Введи ID подруги">
-        <button class="btn btn-sm" onclick="connectToPeer()">Соединить</button>
-      </div>
-      <button class="btn btn-sm" style="width:100%; margin-top:8px; background:#475569; color:#fff;" onclick="copyShareLink()">📋 Скопировать ссылку для подруги</button>
+    <div class="field">
+      <label>Твоё имя</label>
+      <input id="nameInput" type="text" placeholder="Например, Аня" maxlength="20">
     </div>
 
-    <!-- Игровое поле -->
-    <div class="game-board">
-      <div class="player-label player-top" id="topPlayerName">👆 Абду (Вверху)</div>
-      
-      <div class="bottle-area">
-        <div class="bottle" id="bottle">🍾</div>
-      </div>
-
-      <div class="player-label player-bottom" id="bottomPlayerName">👇 Подруга (Внизу)</div>
-    </div>
-
-    <button class="btn" id="spinBtn" onclick="initiateSpin()">Крутить бутылочку</button>
-
-    <!-- Выбор: Правда или Действие -->
-    <div class="actions" id="actions">
-      <button class="btn" style="background:#a855f7; color:#fff;" onclick="makeChoice('truth')">ПРАВДА</button>
-      <button class="btn" style="background:#f43f5e; color:#fff;" onclick="makeChoice('dare')">ДЕЙСТВИЕ</button>
-    </div>
-
-    <div class="result-box" id="resultText">Подключитесь к подруге и закрутите бутылочку!</div>
-
-    <!-- Чат -->
-    <div class="chat-container">
-      <div class="chat-header">💬 Игровой чат</div>
-      <div class="chat-messages" id="chatMessages">
-        <div class="chat-msg system">Добро пожаловать! Подключитесь и пишите вопросы/задания здесь.</div>
-      </div>
-      <div class="chat-input-box">
-        <input type="text" id="chatInput" placeholder="Напиши вопрос или сообщение..." onkeydown="if(event.key === 'Enter') sendChatMessage()">
-        <button class="btn btn-sm" onclick="sendChatMessage()">Отправить</button>
+    <div class="field">
+      <label>Код комнаты (создай новый или введи код подруги)</label>
+      <div class="row2">
+        <input id="roomInput" type="text" placeholder="напр. LOVE42" maxlength="10" style="text-transform:uppercase;">
       </div>
     </div>
+
+    <button class="btn" id="joinBtn">Войти в комнату</button>
+    <div class="divider">или</div>
+    <button class="btn secondary" id="createBtn">Создать новую комнату</button>
+
+    <div class="hint">Отправь код комнаты подруге — она вводит его в это же поле и вы окажетесь в одной игре.</div>
   </div>
 
-  <script>
-    let peer = null;
-    let conn = null;
-    let currentRotation = 0;
-    
-    let myName = "Абду";
-    let partnerName = "Подруга";
+  <!-- GAME SCREEN -->
+  <div class="game" id="game">
+    <div class="topbar">
+      <div class="title display">🍾 Правда или Действие</div>
+      <div class="roomtag">Комната: <b id="roomTag"></b></div>
+    </div>
 
-    function initPeer() {
-      setStatus("connecting", "Подключение к серверу...");
+    <div class="board">
+      <div class="panel">
+        <div class="players" id="playersRow"></div>
 
-      peer = new Peer({
-        config: {
-          iceServers: [
-            { urls: 'stun:stun.l.google.com:19302' },
-            { urls: 'stun:stun1.l.google.com:19302' },
-            { urls: 'stun:stun2.l.google.com:19302' }
-          ]
-        }
-      });
+        <div class="stage">
+          <div class="bottle-wrap">
+            <div class="bottle-ring"></div>
+            <svg id="bottleSvg" width="150" height="150" viewBox="0 0 150 150">
+              <g>
+                <rect x="68" y="18" width="14" height="40" rx="6" fill="#f4c95d"/>
+                <path d="M60 55 L90 55 L84 132 Q75 142 66 132 Z" fill="#ff6f81"/>
+                <rect x="63" y="50" width="24" height="14" rx="4" fill="#2a1017"/>
+              </g>
+            </svg>
+          </div>
 
-      peer.on('open', (id) => {
-        setStatus("offline", "Ожидание подключения...");
-        document.getElementById('myIdText').innerText = "Твой ID: " + id;
-        
-        // Автоподключение по ссылке с хэшем
-        if (window.location.hash) {
-          const connectId = window.location.hash.substring(1).trim();
-          if (connectId && connectId !== id) {
-            document.getElementById('peerIdInput').value = connectId;
-            setTimeout(() => connectToPeer(connectId), 1200);
-          }
-        }
-      });
+          <div id="turnBlock">
+            <div class="turn-label">Готовы?</div>
+            <div class="turn-name" id="turnName">Крутите бутылку!</div>
+            <button class="spin-btn" id="spinBtn">Крутить бутылку 🍾</button>
+          </div>
 
-      peer.on('connection', (incomingConn) => {
-        conn = incomingConn;
-        setupConnection();
-      });
+          <div class="choice-row" id="choiceRow" style="display:none;">
+            <button class="choice-btn truth" id="truthBtn">💧 Правда</button>
+            <button class="choice-btn dare" id="dareBtn">🔥 Действие</button>
+          </div>
 
-      peer.on('error', (err) => {
-        console.error("PeerJS Error:", err);
-        setStatus("offline", "Ошибка подключения к сети");
-      });
+          <div class="card-question" id="questionCard" style="display:none;"></div>
+
+          <button class="btn next-btn" id="nextBtn" style="display:none;width:auto;padding:12px 24px;">Следующий ход →</button>
+        </div>
+      </div>
+
+      <div class="panel chat">
+        <h3>💬 Чат</h3>
+        <div class="messages" id="messages"><div class="empty-chat">Сообщений пока нет — напишите первыми!</div></div>
+        <div class="chat-input">
+          <input id="chatInput" type="text" placeholder="Написать сообщение…" maxlength="300">
+          <button id="sendBtn">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-actions">
+      <button class="leave-link" id="leaveBtn">Выйти из комнаты</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TRUTHS = [
+  "Какое твоё самое смешное воспоминание про меня?",
+  "Что тебе больше всего нравится в наших отношениях/дружбе?",
+  "О чём ты подумал(а) при первой встрече со мной?",
+  "Какая твоя самая нелепая привычка?",
+  "Какой комплимент тебе запомнился больше всего?",
+  "Если бы у тебя был один день без последствий, что бы ты сделал(а)?",
+  "Какой твой любимый способ провести вечер со мной?",
+  "О чём ты мечтаешь, но боишься сказать вслух?",
+  "Какая песня напоминает тебе обо мне?",
+  "Что тебя больше всего смешит во мне?",
+  "Какой был самый неловкий момент в твоей жизни?",
+  "Что бы ты изменил(а) в нашем первом свидании/встрече?",
+  "Какая твоя самая большая мечта на ближайший год?",
+  "Кого из знаменитостей ты бы хотел(а) встретить?",
+  "Какая твоя любимая черта во мне?",
+  "Если бы мы поехали куда угодно прямо сейчас — куда бы ты выбрал(а)?",
+  "Что тебя пугает больше всего?",
+  "Какой подарок от меня запомнился тебе сильнее всего?",
+  "Есть ли у тебя тайное хобби, о котором мало кто знает?",
+  "Какое твоё самое яркое детское воспоминание?"
+];
+
+const DARES = [
+  "Отправь мне самое смешное селфи прямо сейчас.",
+  "Напиши мне короткое стихотворение обо мне за 1 минуту.",
+  "Спой строчку любимой песни голосовым сообщением.",
+  "Напиши мне комплимент, используя только 5 слов.",
+  "Отправь фото того, что сейчас у тебя под рукой на столе.",
+  "Изобрази голосом (или текстом) моё имя как диктор радио.",
+  "Расскажи анекдот — даже если он несмешной.",
+  "Напиши мне признание в духе 'старинного письма'.",
+  "Отправь голосовое, где ты изображаешь мультяшный голос.",
+  "Придумай нам обоим смешное прозвище прямо сейчас.",
+  "Напиши три эмодзи, которые описывают наши отношения.",
+  "Составь короткий тост в нашу честь.",
+  "Опиши идеальное свидание с нами одним предложением.",
+  "Отправь фото своей текущей причёски или образа.",
+  "Напиши мне мини-историю о том, как мы познакомились, но в жанре фэнтези.",
+  "Скажи вслух и запиши голосовое: 'Ты — лучшее, что случилось со мной на этой неделе'.",
+  "Придумай нам совместный план на следующие выходные и опиши его.",
+  "Изобрази текстом смайлик своего текущего настроения без использования эмодзи.",
+  "Напиши, что бы ты подарил(а) мне на день рождения без раздумий.",
+  "Отправь голосовое сообщение с любым звуком животного."
+];
+
+let myId = 'p_' + Math.random().toString(36).slice(2,9);
+let myName = '';
+let roomCode = '';
+let pollTimer = null;
+let lastChatCount = 0;
+let localSpinAnimating = false;
+
+function stateKey(){ return 'ttd:' + roomCode + ':state'; }
+function chatKey(){ return 'ttd:' + roomCode + ':chat'; }
+
+async function readState(){
+  try{
+    const r = await window.storage.get(stateKey(), true);
+    return r ? JSON.parse(r.value) : null;
+  }catch(e){ return null; }
+}
+async function writeState(s){
+  try{ await window.storage.set(stateKey(), JSON.stringify(s), true); }catch(e){}
+}
+async function readChat(){
+  try{
+    const r = await window.storage.get(chatKey(), true);
+    return r ? JSON.parse(r.value) : [];
+  }catch(e){ return []; }
+}
+async function writeChat(msgs){
+  try{ await window.storage.set(chatKey(), JSON.stringify(msgs), true); }catch(e){}
+}
+
+function randChoice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+// ---------- LANDING ----------
+document.getElementById('createBtn').addEventListener('click', ()=>{
+  const code = Math.random().toString(36).slice(2,7).toUpperCase();
+  document.getElementById('roomInput').value = code;
+});
+
+document.getElementById('joinBtn').addEventListener('click', async ()=>{
+  const name = document.getElementById('nameInput').value.trim();
+  const code = document.getElementById('roomInput').value.trim().toUpperCase();
+  if(!name){ alert('Введи своё имя'); return; }
+  if(!code){ alert('Введи или создай код комнаты'); return; }
+  myName = name;
+  roomCode = code;
+  await enterRoom();
+});
+
+async function enterRoom(){
+  document.getElementById('landing').style.display='none';
+  document.getElementById('game').style.display='block';
+  document.getElementById('roomTag').textContent = roomCode;
+
+  let state = await readState();
+  if(!state){
+    state = { players: [], turnPlayerId: null, phase: 'idle', chosenType: null, question: null };
+  }
+  if(!state.players.find(p=>p.id===myId)){
+    state.players.push({id:myId, name:myName});
+  }
+  if(!state.turnPlayerId && state.players.length>0){
+    state.turnPlayerId = state.players[0].id;
+  }
+  await writeState(state);
+  render(state);
+
+  pollTimer = setInterval(pollLoop, 2000);
+  pollLoop();
+}
+
+async function pollLoop(){
+  const state = await readState();
+  if(state) render(state);
+  const chat = await readChat();
+  if(chat.length !== lastChatCount){
+    lastChatCount = chat.length;
+    renderChat(chat);
+  }
+}
+
+function render(state){
+  // players
+  const row = document.getElementById('playersRow');
+  row.innerHTML = '';
+  state.players.forEach(p=>{
+    const pill = document.createElement('div');
+    pill.className = 'player-pill' + (p.id===state.turnPlayerId ? ' active' : '');
+    pill.textContent = p.name;
+    row.appendChild(pill);
+  });
+
+  const turnPlayer = state.players.find(p=>p.id===state.turnPlayerId);
+  const turnNameEl = document.getElementById('turnName');
+  const turnLabelEl = document.querySelector('.turn-label');
+  const spinBtn = document.getElementById('spinBtn');
+  const choiceRow = document.getElementById('choiceRow');
+  const questionCard = document.getElementById('questionCard');
+  const nextBtn = document.getElementById('nextBtn');
+
+  if(state.phase === 'idle'){
+    turnLabelEl.textContent = 'Готовы?';
+    turnNameEl.textContent = turnPlayer ? (turnPlayer.name + ' крутит бутылку') : 'Крутите бутылку!';
+    spinBtn.style.display = 'inline-block';
+    spinBtn.disabled = false;
+    choiceRow.style.display = 'none';
+    questionCard.style.display = 'none';
+    nextBtn.style.display = 'none';
+  } else if(state.phase === 'spinning'){
+    turnLabelEl.textContent = 'Крутится…';
+    turnNameEl.textContent = '🍾';
+    spinBtn.disabled = true;
+    choiceRow.style.display = 'none';
+    questionCard.style.display = 'none';
+    nextBtn.style.display = 'none';
+    animateBottle();
+  } else if(state.phase === 'chosen_target'){
+    const target = state.players.find(p=>p.id===state.targetId);
+    turnLabelEl.textContent = 'Отвечает';
+    turnNameEl.textContent = target ? target.name : '?';
+    spinBtn.style.display = 'none';
+    choiceRow.style.display = (target && target.id===myId) ? 'flex' : 'none';
+    if(!(target && target.id===myId)){
+      questionCard.style.display = 'block';
+      questionCard.className = 'card-question';
+      questionCard.innerHTML = '<div class="tag">Ожидание</div><div class="qtext">'+(target?target.name:'Игрок')+' выбирает: правда или действие…</div>';
+    } else {
+      questionCard.style.display = 'none';
     }
+    nextBtn.style.display = 'none';
+  } else if(state.phase === 'answering'){
+    spinBtn.style.display = 'none';
+    choiceRow.style.display = 'none';
+    const target = state.players.find(p=>p.id===state.targetId);
+    turnLabelEl.textContent = state.chosenType === 'truth' ? '💧 Правда' : '🔥 Действие';
+    turnNameEl.textContent = target ? target.name : '?';
+    questionCard.style.display = 'block';
+    questionCard.className = 'card-question ' + (state.chosenType || '');
+    questionCard.innerHTML = '<div class="tag">' + (state.chosenType==='truth'?'Правда':'Действие') + '</div><div class="qtext">' + state.question + '</div>';
+    nextBtn.style.display = 'inline-block';
+  }
+}
 
-    function setStatus(type, text) {
-      const badge = document.getElementById('statusBadge');
-      badge.className = "status-badge status-" + type;
-      badge.innerText = text;
-    }
+let bottleAnimTimeout = null;
+function animateBottle(){
+  if(localSpinAnimating) return;
+  localSpinAnimating = true;
+  const svg = document.getElementById('bottleSvg');
+  const currentRotation = parseFloat(svg.dataset.rot || '0');
+  const extra = 1080 + Math.floor(Math.random()*360);
+  const newRotation = currentRotation + extra;
+  svg.dataset.rot = newRotation;
+  svg.style.transform = 'rotate(' + newRotation + 'deg)';
+  clearTimeout(bottleAnimTimeout);
+  bottleAnimTimeout = setTimeout(()=>{ localSpinAnimating = false; }, 3000);
+}
 
-    function updateMyName() {
-      myName = document.getElementById('myNameInput').value.trim() || "Абду";
-      updatePlayerLabels();
-      if (conn && conn.open) {
-        conn.send({ type: 'NAME_UPDATE', name: myName });
-      }
-    }
+// ---------- ACTIONS ----------
+document.getElementById('spinBtn').addEventListener('click', async ()=>{
+  const state = await readState();
+  if(!state || state.players.length < 2){ alert('Дождитесь второго игрока в комнате.'); return; }
+  const others = state.players.filter(p=>p.id !== state.turnPlayerId);
+  const target = others.length ? randChoice(others) : state.players[0];
+  state.phase = 'spinning';
+  state.targetId = target.id;
+  await writeState(state);
+  render(state);
 
-    function updatePlayerLabels() {
-      document.getElementById('topPlayerName').innerText = "👆 " + myName + " (Вверху)";
-      document.getElementById('bottomPlayerName').innerText = "👇 " + partnerName + " (Внизу)";
-    }
+  setTimeout(async ()=>{
+    const s2 = await readState();
+    if(!s2) return;
+    s2.phase = 'chosen_target';
+    await writeState(s2);
+    render(s2);
+  }, 3000);
+});
 
-    function connectToPeer(targetId) {
-      const peerId = targetId || document.getElementById('peerIdInput').value.trim();
-      if (!peerId) return alert("Введи ID подруги!");
-      
-      setStatus("connecting", "Соединение с подругой...");
-      conn = peer.connect(peerId, { reliable: true });
-      setupConnection();
-    }
+document.getElementById('truthBtn').addEventListener('click', ()=> pickType('truth'));
+document.getElementById('dareBtn').addEventListener('click', ()=> pickType('dare'));
 
-    function setupConnection() {
-      conn.on('open', () => {
-        setStatus("online", "В сети!");
-        document.getElementById('resultText').innerText = "Соединение установлено! Нажмите «Крутить бутылочку».";
-        addSystemMessage("Вы успешно подключены друг к другу!");
-        
-        // Передаем свое имя второму игроку
-        conn.send({ type: 'NAME_UPDATE', name: myName });
-      });
+async function pickType(type){
+  const state = await readState();
+  if(!state) return;
+  state.chosenType = type;
+  state.question = type === 'truth' ? randChoice(TRUTHS) : randChoice(DARES);
+  state.phase = 'answering';
+  await writeState(state);
+  render(state);
+}
 
-      conn.on('data', (data) => {
-        handleNetworkData(data);
-      });
+document.getElementById('nextBtn').addEventListener('click', async ()=>{
+  const state = await readState();
+  if(!state) return;
+  const target = state.players.find(p=>p.id===state.targetId);
+  state.turnPlayerId = target ? target.id : state.turnPlayerId;
+  state.phase = 'idle';
+  state.chosenType = null;
+  state.question = null;
+  state.targetId = null;
+  await writeState(state);
+  render(state);
+});
 
-      conn.on('close', () => {
-        setStatus("offline", "Соединение разорвано");
-        addSystemMessage("Соединение разорвано.");
-      });
+document.getElementById('leaveBtn').addEventListener('click', ()=>{
+  clearInterval(pollTimer);
+  document.getElementById('game').style.display='none';
+  document.getElementById('landing').style.display='block';
+});
 
-      conn.on('error', (err) => {
-        console.error("Conn Error:", err);
-        setStatus("offline", "Ошибка соединения");
-      });
-    }
+// ---------- CHAT ----------
+function renderChat(msgs){
+  const box = document.getElementById('messages');
+  if(msgs.length === 0){
+    box.innerHTML = '<div class="empty-chat">Сообщений пока нет — напишите первыми!</div>';
+    return;
+  }
+  box.innerHTML = '';
+  msgs.forEach(m=>{
+    const div = document.createElement('div');
+    div.className = 'msg ' + (m.senderId===myId ? 'mine' : 'theirs');
+    div.innerHTML = '<span class="who">'+escapeHtml(m.name)+'</span>' + escapeHtml(m.text);
+    box.appendChild(div);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
 
-    function handleNetworkData(data) {
-      if (data.type === 'NAME_UPDATE') {
-        partnerName = data.name;
-        document.getElementById('partnerNameInput').value = partnerName;
-        updatePlayerLabels();
-      } else if (data.type === 'SPIN') {
-        runSpinAnimation(data.newRotation, data.selectedTarget);
-      } else if (data.type === 'CHOICE') {
-        handleChoiceReceived(data.choice, data.playerName);
-      } else if (data.type === 'CHAT') {
-        addChatMessage(data.sender, data.text);
-      }
-    }
-
-    // Запуск кручения
-    function initiateSpin() {
-      // 0 = Вверх (Я), 1 = Вниз (Подруга)
-      const selectedTarget = Math.floor(Math.random() * 2); 
-      const targetAngle = selectedTarget === 0 ? 0 : 180;
-      
-      const currentAngle = currentRotation % 360;
-      const diff = (targetAngle - currentAngle + 360) % 360;
-      const fullTurns = 360 * 5; // 5 полных оборотов
-      const newRotation = currentRotation + diff + fullTurns;
-
-      if (conn && conn.open) {
-        conn.send({ type: 'SPIN', newRotation: newRotation, selectedTarget: selectedTarget });
-      }
-      runSpinAnimation(newRotation, selectedTarget);
-    }
-
-    function runSpinAnimation(newRotation, selectedTarget) {
-      const bottle = document.getElementById('bottle');
-      const actions = document.getElementById('actions');
-      const spinBtn = document.getElementById('spinBtn');
-      const resultText = document.getElementById('resultText');
-
-      actions.style.display = 'none';
-      spinBtn.disabled = true;
-      resultText.innerText = "Бутылочка крутится...";
-
-      currentRotation = newRotation;
-      bottle.style.transform = `rotate(${currentRotation}deg)`;
-
-      setTimeout(() => {
-        spinBtn.disabled = false;
-        
-        const selectedName = selectedTarget === 0 ? myName : partnerName;
-        resultText.innerHTML = `🍾 Бутылочка указывает на: <b>${selectedName}</b>!<br>Выбирай: Правда или Действие?`;
-        
-        actions.style.display = 'block';
-        addSystemMessage(`🍾 Бутылочка остановилась на: ${selectedName}!`);
-      }, 3000);
-    }
-
-    function makeChoice(choiceType) {
-      const choiceLabel = choiceType === 'truth' ? 'ПРАВДУ' : 'ДЕЙСТВИЕ';
-      document.getElementById('actions').style.display = 'none';
-
-      document.getElementById('resultText').innerText = `Ты выбираешь ${choiceLabel}! Ожидай вопрос/задание в чате.`;
-
-      addSystemMessage(`✨ ${myName} выбирает ${choiceLabel}! Напишите ему/ей вопрос или задание в чате.`);
-
-      if (conn && conn.open) {
-        conn.send({ type: 'CHOICE', choice: choiceType, playerName: myName });
-      }
-    }
-
-    function handleChoiceReceived(choiceType, playerName) {
-      const choiceLabel = choiceType === 'truth' ? 'ПРАВДУ' : 'ДЕЙСТВИЕ';
-      const promptText = choiceType === 'truth' ? 'Задай вопрос в чате!' : 'Придумай задание в чате!';
-      
-      document.getElementById('resultText').innerText = `${playerName} выбирает ${choiceLabel}! ${promptText}`;
-      addSystemMessage(`🔥 ${playerName} выбрал(а) ${choiceLabel}! Напиши вопрос/задание в чате.`);
-    }
-
-    // Чат
-    function sendChatMessage() {
-      const input = document.getElementById('chatInput');
-      const text = input.value.trim();
-      if (!text) return;
-
-      addChatMessage(myName, text);
-
-      if (conn && conn.open) {
-        conn.send({ type: 'CHAT', sender: myName, text: text });
-      }
-
-      input.value = '';
-    }
-
-    function addChatMessage(sender, text) {
-      const container = document.getElementById('chatMessages');
-      const msgDiv = document.createElement('div');
-      msgDiv.className = 'chat-msg';
-      msgDiv.innerHTML = `<span class="sender">${escapeHtml(sender)}:</span> ${escapeHtml(text)}`;
-      container.appendChild(msgDiv);
-      container.scrollTop = container.scrollHeight;
-    }
-
-    function addSystemMessage(text) {
-      const container = document.getElementById('chatMessages');
-      const msgDiv = document.createElement('div');
-      msgDiv.className = 'chat-msg system';
-      msgDiv.innerText = text;
-      container.appendChild(msgDiv);
-      container.scrollTop = container.scrollHeight;
-    }
-
-    function escapeHtml(text) {
-      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
-    function copyShareLink() {
-      if (!peer || !peer.id) return alert("ID еще не сгенерирован, подожди пару секунд.");
-      const shareUrl = `${window.location.origin}${window.location.pathname}#${peer.id}`;
-      navigator.clipboard.writeText(shareUrl).then(() => {
-        alert("Ссылка скопирована! Отправь её подруге.");
-      });
-    }
-
-    initPeer();
-  </script>
+async function sendMessage(){
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  const chat = await readChat();
+  chat.push({senderId: myId, name: myName, text: text, ts: Date.now()});
+  await writeChat(chat);
+  lastChatCount = chat.length;
+  renderChat(chat);
+}
+document.getElementById('sendBtn').addEventListener('click', sendMessage);
+document.getElementById('chatInput').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') sendMessage();
+});
+</script>
 </body>
 </html>
